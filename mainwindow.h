@@ -2,14 +2,15 @@
 #define MAINWINDOW_H
 
 /*
- * Contains the GUI declarations for the phase- and time-labels
- * and the control buttons.
+    * Contains the GUI declarations for the phase- and time-labels,
+    * the control buttons and the countdown logic.
  */
 
 #include <QMainWindow>
 
 #include <QLabel>
 #include <QPushButton>
+#include <QTimer>
 
 class MainWindow : public QMainWindow
 {
@@ -19,12 +20,24 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+private slots:
+    void onStartClicked();  // start the countdown
+    void onPauseClicked();  // pause the countdown
+    void onResetClicked();  // reset the countdown
+    void onTimeout();       // called every second
+
 private:
+    void updateDisplay();   // render remaining time as mm:ss
+
     // GUI elements
     QLabel *phaseLabel = nullptr; // work phase or break
     QLabel *timeLabel = nullptr;  // remaining time
     QPushButton *startButton = nullptr;
     QPushButton *pauseButton = nullptr;
     QPushButton *resetButton = nullptr;
+
+    // Timer state
+    QTimer *countdownTimer = nullptr;
+    int remainingSeconds = 25 * 60;
 };
 #endif // MAINWINDOW_H
