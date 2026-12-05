@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include <QApplication>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
@@ -190,6 +191,8 @@ QString MainWindow::currentPhaseText() const
 
 void MainWindow::switchToNextPhase()
 {
+    QApplication::beep();
+
     if(m_phase == Phase::workTime)
     {
         ++m_completedWorkSessions;
