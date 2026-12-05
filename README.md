@@ -2,6 +2,9 @@
 
 A simple Pomodoro timer built with C++ and Qt (Widgets).
 
+## Screenshot
+![Screenshot of pomodoro-tool](img/screenshot_pomodoro_tool.png)
+
 ## Features
 - Pomodoro cycle: work phase, short pause, long pause
 - Configure durations (1-60 minutes) and cycle count
