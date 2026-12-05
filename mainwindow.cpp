@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_phaseLabel = new QLabel(currentPhaseText(), this);
     m_phaseLabel->setAlignment(Qt::AlignCenter);
     QFont phaseFont = m_phaseLabel->font();
-    phaseFont.setPointSize(14);
+    phaseFont.setPointSize(16);
     phaseFont.setBold(true);
     m_phaseLabel->setFont(phaseFont);
 
@@ -110,6 +110,10 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(centralWidget);
     resize(475, 300);
     setWindowTitle("Pomodoro Tool");
+
+    // Adjust layout
+    mainLayout->setContentsMargins(25, 25, 25, 25); // Border space
+    mainLayout->setSpacing(16); // Space between elements
 
     // Create countdown timer
     m_countdownTimer = new QTimer(this);
