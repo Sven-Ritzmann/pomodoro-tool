@@ -12,6 +12,8 @@ class QLabel;
 class QPushButton;
 class QTimer;
 class QSpinBox;
+class QString;
+
 
 class MainWindow : public QMainWindow
 {
@@ -27,6 +29,8 @@ private slots:
     void onResetClicked();  // reset the countdown
 
     void onWorkTimeChanged();
+    void onShortPauseTimeChanged();
+    void onLongPauseTimeChanged();
 
     void onTimeout();       // called every second
 
@@ -50,6 +54,15 @@ private:
     QSpinBox *m_cycleSpinBox          = nullptr;
 
     // Timer state
+    enum class Phase {workTime, shortPause, longPause};
+
+    Phase m_phase = Phase::workTime;
+    int m_completedWorkSessions = 0;
+
+    void switchToNextPhase();
+    int currentPhaseDuration() const; // duration of the current phase in seconds
+    QString currentPhaseText() const; // "Focus", "Short pause", "Long pause"
+
     QTimer *m_countdownTimer = nullptr;
     int m_remainingSeconds = 0;
 };

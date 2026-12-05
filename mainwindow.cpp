@@ -8,6 +8,7 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QSpinBox>
+#include <QString>
 
 
 MainWindow::MainWindow(QWidget *parent)
@@ -20,7 +21,7 @@ MainWindow::MainWindow(QWidget *parent)
     QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
 
     // Create phase label
-    m_phaseLabel = new QLabel("Focus", this);
+    m_phaseLabel = new QLabel(currentPhaseText(), this);
     m_phaseLabel->setAlignment(Qt::AlignCenter);
 
     // Create time label
@@ -43,7 +44,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_workTimeSpinBox->setRange(1, 60);
     m_workTimeSpinBox->setValue(25);
     m_remainingSeconds = m_workTimeSpinBox->value() * 60;
-
 
     m_shortPauseTimeLabel = new QLabel("Short pause:", this);
     m_shortPauseTimeSpinBox = new QSpinBox(this);
@@ -103,6 +103,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Connect option spin boxes
     connect(m_workTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onWorkTimeChanged);
+    connect(m_shortPauseTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onShortPauseTimeChanged);
+    connect(m_longPauseTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onLongPauseTimeChanged);
 
 
     // Show the initial remaining time
@@ -131,8 +133,7 @@ void MainWindow::onTimeout()
 
     if (m_remainingSeconds <= 0)
     {
-        m_remainingSeconds = 0;
-        m_countdownTimer->stop();
+        switchToNextPhase();
     }
 
     updateDisplay();
@@ -154,16 +155,100 @@ void MainWindow::onResetClicked()
 {
     // Stop and reset the countdown
     m_countdownTimer->stop();
-    m_remainingSeconds = m_workTimeSpinBox->value() * 60; // 25 minutes -> classic pomodoro 25min-5min
+    m_remainingSeconds = currentPhaseDuration();
+    updateDisplay();
+}
+
+int MainWindow::currentPhaseDuration() const
+{
+    switch(m_phase)
+    {
+    case Phase::workTime:
+        return m_workTimeSpinBox->value() * 60;
+    case Phase::shortPause:
+        return m_shortPauseTimeSpinBox->value() * 60;
+    case Phase::longPause:
+        return m_longPauseTimeSpinBox->value() * 60;
+    }
+    return 0;
+}
+
+QString MainWindow::currentPhaseText() const
+{
+    switch(m_phase)
+    {
+    case Phase::workTime:
+        return "Work phase";
+    case Phase::shortPause:
+        return "Short pause";
+    case Phase::longPause:
+        return "Long pause";
+    }
+
+    return "-";
+}
+
+void MainWindow::switchToNextPhase()
+{
+    if(m_phase == Phase::workTime)
+    {
+        ++m_completedWorkSessions;
+
+        // After the configured number of work cycles -> long break
+        if (m_completedWorkSessions >= m_cycleSpinBox->value())
+        {
+            m_phase = Phase::longPause;
+        }
+        else
+        {
+            m_phase = Phase::shortPause;
+        }
+    }
+    else
+    {
+        if (m_phase == Phase::longPause)
+        {
+            m_completedWorkSessions = 0; // new round
+        }
+        m_phase = Phase::workTime;
+    }
+
+    m_remainingSeconds = currentPhaseDuration();
+    m_phaseLabel->setText(currentPhaseText());
+    m_countdownTimer->start();
     updateDisplay();
 }
 
 void MainWindow::onWorkTimeChanged()
 {
     // Check if countdown running
-    if (!m_countdownTimer->isActive())
+    if (!m_countdownTimer->isActive() &&
+        Phase::workTime == m_phase)
     {
-        m_remainingSeconds = m_workTimeSpinBox->value() * 60;
+        m_remainingSeconds = currentPhaseDuration();
         updateDisplay();
     }
 }
+
+void MainWindow::onShortPauseTimeChanged()
+{
+    // Check if countdown running
+    if (!m_countdownTimer->isActive() &&
+        Phase::shortPause == m_phase)
+    {
+        m_remainingSeconds = currentPhaseDuration();
+        updateDisplay();
+    }
+}
+
+void MainWindow::onLongPauseTimeChanged()
+{
+    // Check if countdown running
+    if (!m_countdownTimer->isActive() &&
+        Phase::longPause == m_phase)
+    {
+        m_remainingSeconds = currentPhaseDuration();
+        updateDisplay();
+    }
+}
+
