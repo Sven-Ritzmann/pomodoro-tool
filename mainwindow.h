@@ -40,6 +40,7 @@ private:
     // GUI elements
     QLabel *m_phaseLabel          = nullptr; // work phase or break
     QLabel *m_timeLabel           = nullptr; // remaining time
+    QLabel *m_completedWorkSessionsLabel = nullptr;
     QPushButton *m_startButton    = nullptr;
     QPushButton *m_pauseButton    = nullptr;
     QPushButton *m_resetButton    = nullptr;
@@ -59,6 +60,7 @@ private:
     Phase m_phase = Phase::workTime;
     int m_completedWorkSessions = 0;
 
+    void updateSessionCounter();
     void switchToNextPhase();
     int currentPhaseDuration() const; // duration of the current phase in seconds
     QString currentPhaseText() const; // "Focus", "Short pause", "Long pause"

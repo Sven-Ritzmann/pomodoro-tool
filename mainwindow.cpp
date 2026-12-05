@@ -29,6 +29,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_timeLabel = new QLabel("--:--", this);
     m_timeLabel->setAlignment(Qt::AlignCenter);
 
+    // Create completed work sessions label
+    m_completedWorkSessionsLabel = new QLabel(this);
+    m_completedWorkSessionsLabel->setAlignment(Qt::AlignCenter);
+    updateSessionCounter();
 
     // Create button layout
     QHBoxLayout *buttonLayout = new QHBoxLayout();
@@ -58,7 +62,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_cycleLabel = new QLabel("Cycles till long pause:", this);
     m_cycleSpinBox = new QSpinBox(this);
-    m_cycleSpinBox->setRange(0, 60);
+    m_cycleSpinBox->setRange(1, 60);
     m_cycleSpinBox->setValue(4);
 
 
@@ -70,24 +74,26 @@ MainWindow::MainWindow(QWidget *parent)
     buttonLayout->addWidget(m_resetButton);
 
     // Add options to option layout
-    optionsLayout->addWidget(m_workTimeLabel);
-    optionsLayout->addWidget(m_workTimeSpinBox);
-    optionsLayout->addWidget(m_shortPauseTimeLabel);
-    optionsLayout->addWidget(m_shortPauseTimeSpinBox);
-    optionsLayout->addWidget(m_longPauseTimeLabel);
-    optionsLayout->addWidget(m_longPauseTimeSpinBox);
-    optionsLayout->addWidget(m_cycleLabel);
-    optionsLayout->addWidget(m_cycleSpinBox);
+    optionsLayout->addWidget(m_workTimeLabel, 0, 0);
+    optionsLayout->addWidget(m_workTimeSpinBox, 0, 1);
+    optionsLayout->addWidget(m_shortPauseTimeLabel, 0, 2);
+    optionsLayout->addWidget(m_shortPauseTimeSpinBox, 0, 3);
+    optionsLayout->addWidget(m_longPauseTimeLabel, 1, 0);
+    optionsLayout->addWidget(m_longPauseTimeSpinBox, 1, 1);
+    optionsLayout->addWidget(m_cycleLabel, 1, 2);
+    optionsLayout->addWidget(m_cycleSpinBox, 1, 3);
 
     optionsGroup->setLayout(optionsLayout);
 
     // Add widgets to main layout
     mainLayout->addWidget(m_phaseLabel);
     mainLayout->addWidget(m_timeLabel);
+    mainLayout->addWidget(m_completedWorkSessionsLabel);
     mainLayout->addLayout(buttonLayout);
     mainLayout->addWidget(optionsGroup);
 
     setCentralWidget(centralWidget);
+    resize(350, 250);
     setWindowTitle("Pomodoro Tool");
 
     // Create countdown timer
@@ -198,6 +204,15 @@ QString MainWindow::currentPhaseText() const
 }
 
 /**
+ * @brief Updates the completed work sessions label.
+ */
+void MainWindow::updateSessionCounter()
+{
+    m_completedWorkSessionsLabel->setText(
+        QString("Completed worksessions: %1").arg(m_completedWorkSessions));
+}
+
+/**
  * @brief switches to the next phase and restarts the countdown.
  */
 void MainWindow::switchToNextPhase()
@@ -227,6 +242,7 @@ void MainWindow::switchToNextPhase()
         m_phase = Phase::workTime;
     }
 
+    updateSessionCounter();
     m_remainingSeconds = currentPhaseDuration();
     m_phaseLabel->setText(currentPhaseText());
     m_countdownTimer->start();
