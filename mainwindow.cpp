@@ -160,6 +160,10 @@ void MainWindow::onResetClicked()
     updateDisplay();
 }
 
+/**
+ * @brief Returns the configured duration of the current phase.
+ * @return Duration in seconds.
+ */
 int MainWindow::currentPhaseDuration() const
 {
     switch(m_phase)
@@ -174,6 +178,10 @@ int MainWindow::currentPhaseDuration() const
     return 0;
 }
 
+/**
+ * @brief Returns the display name of the current phase
+ * @return string e.g. "Work phase", "Short pause", "Long pause"
+ */
 QString MainWindow::currentPhaseText() const
 {
     switch(m_phase)
@@ -189,6 +197,9 @@ QString MainWindow::currentPhaseText() const
     return "-";
 }
 
+/**
+ * @brief switches to the next phase and restarts the countdown.
+ */
 void MainWindow::switchToNextPhase()
 {
     QApplication::beep();
