@@ -2,6 +2,8 @@
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QGridLayout>
+#include <QGroupBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -29,18 +31,55 @@ MainWindow::MainWindow(QWidget *parent)
     pauseButton = new QPushButton("Pause", this);
     resetButton = new QPushButton("Reset", this);
 
+    // Create time options
+    QGridLayout *optionsLayout = new QGridLayout();
+    workTimeLabel = new QLabel("Worktime:", this);
+    workTimeSpinBox = new QSpinBox(this);
+    workTimeSpinBox->setRange(0, 60);
+    workTimeSpinBox->setValue(25);
+
+    shortPauseTimeLabel = new QLabel("Short pause:", this);
+    shortPauseTimeSpinBox = new QSpinBox(this);
+    shortPauseTimeSpinBox->setRange(0, 60);
+    shortPauseTimeSpinBox->setValue(5);
+
+    longPauseTimeLabel = new QLabel("Long pause:", this);
+    longPauseTimeSpinBox = new QSpinBox(this);
+    longPauseTimeSpinBox->setRange(0, 60);
+    longPauseTimeSpinBox->setValue(15);
+
+    cycleLabel = new QLabel("Cycles till long pause:", this);
+    cycleSpinBox = new QSpinBox(this);
+    cycleSpinBox->setRange(0, 60);
+    cycleSpinBox->setValue(4);
+
+
+    QGroupBox *optionsGroup = new QGroupBox("Options", this);
+
     // Add buttons to button layout
     buttonLayout->addWidget(startButton);
     buttonLayout->addWidget(pauseButton);
     buttonLayout->addWidget(resetButton);
 
+    // Add options to option layout
+    optionsLayout->addWidget(workTimeLabel);
+    optionsLayout->addWidget(workTimeSpinBox);
+    optionsLayout->addWidget(shortPauseTimeLabel);
+    optionsLayout->addWidget(shortPauseTimeSpinBox);
+    optionsLayout->addWidget(longPauseTimeLabel);
+    optionsLayout->addWidget(longPauseTimeSpinBox);
+    optionsLayout->addWidget(cycleLabel);
+    optionsLayout->addWidget(cycleSpinBox);
+
+    optionsGroup->setLayout(optionsLayout);
+
     // Add widgets to main layout
     mainLayout->addWidget(phaseLabel);
     mainLayout->addWidget(timeLabel);
     mainLayout->addLayout(buttonLayout);
+    mainLayout->addWidget(optionsGroup);
 
     setCentralWidget(centralWidget);
-    resize(300, 100);
     setWindowTitle("Pomodoro Tool");
 
     // Create countdown timer
@@ -54,6 +93,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(startButton, &QPushButton::clicked, this, &MainWindow::onStartClicked);
     connect(pauseButton, &QPushButton::clicked, this, &MainWindow::onPauseClicked);
     connect(resetButton, &QPushButton::clicked, this, &MainWindow::onResetClicked);
+
+
 
     // Show the initial remaining time
     updateDisplay();
