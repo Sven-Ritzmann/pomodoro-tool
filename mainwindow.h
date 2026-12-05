@@ -8,10 +8,10 @@
 
 #include <QMainWindow>
 
-#include <QLabel>
-#include <QPushButton>
-#include <QTimer>
-#include <QSpinBox>
+class QLabel;
+class QPushButton;
+class QTimer;
+class QSpinBox;
 
 class MainWindow : public QMainWindow
 {
@@ -31,23 +31,23 @@ private:
     void updateDisplay();   // render remaining time as mm:ss
 
     // GUI elements
-    QLabel *phaseLabel          = nullptr; // work phase or break
-    QLabel *timeLabel           = nullptr; // remaining time
-    QPushButton *startButton    = nullptr;
-    QPushButton *pauseButton    = nullptr;
-    QPushButton *resetButton    = nullptr;
+    QLabel *m_phaseLabel          = nullptr; // work phase or break
+    QLabel *m_timeLabel           = nullptr; // remaining time
+    QPushButton *m_startButton    = nullptr;
+    QPushButton *m_pauseButton    = nullptr;
+    QPushButton *m_resetButton    = nullptr;
 
-    QLabel *workTimeLabel       = nullptr;
-    QLabel *shortPauseTimeLabel = nullptr;
-    QLabel *longPauseTimeLabel  = nullptr;
-    QLabel *cycleLabel          = nullptr; // cycle till long pause
-    QSpinBox *workTimeSpinBox   = nullptr;
-    QSpinBox *shortPauseTimeSpinBox = nullptr;
-    QSpinBox *longPauseTimeSpinBox  = nullptr;
-    QSpinBox *cycleSpinBox          = nullptr;
+    QLabel *m_workTimeLabel       = nullptr;
+    QLabel *m_shortPauseTimeLabel = nullptr;
+    QLabel *m_longPauseTimeLabel  = nullptr;
+    QLabel *m_cycleLabel          = nullptr; // cycle till long pause
+    QSpinBox *m_workTimeSpinBox   = nullptr;
+    QSpinBox *m_shortPauseTimeSpinBox = nullptr;
+    QSpinBox *m_longPauseTimeSpinBox  = nullptr;
+    QSpinBox *m_cycleSpinBox          = nullptr;
 
     // Timer state
-    QTimer *countdownTimer = nullptr;
-    int remainingSeconds = 25 * 60;
+    QTimer *m_countdownTimer = nullptr;
+    int m_remainingSeconds = 25 * 60;
 };
 #endif // MAINWINDOW_H
