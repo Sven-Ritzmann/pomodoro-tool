@@ -40,17 +40,19 @@ MainWindow::MainWindow(QWidget *parent)
     QGridLayout *optionsLayout = new QGridLayout();
     m_workTimeLabel = new QLabel("Worktime:", this);
     m_workTimeSpinBox = new QSpinBox(this);
-    m_workTimeSpinBox->setRange(0, 60);
+    m_workTimeSpinBox->setRange(1, 60);
     m_workTimeSpinBox->setValue(25);
+    m_remainingSeconds = m_workTimeSpinBox->value() * 60;
+
 
     m_shortPauseTimeLabel = new QLabel("Short pause:", this);
     m_shortPauseTimeSpinBox = new QSpinBox(this);
-    m_shortPauseTimeSpinBox->setRange(0, 60);
+    m_shortPauseTimeSpinBox->setRange(1, 60);
     m_shortPauseTimeSpinBox->setValue(5);
 
     m_longPauseTimeLabel = new QLabel("Long pause:", this);
     m_longPauseTimeSpinBox = new QSpinBox(this);
-    m_longPauseTimeSpinBox->setRange(0, 60);
+    m_longPauseTimeSpinBox->setRange(1, 60);
     m_longPauseTimeSpinBox->setValue(15);
 
     m_cycleLabel = new QLabel("Cycles till long pause:", this);
@@ -99,6 +101,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_pauseButton, &QPushButton::clicked, this, &MainWindow::onPauseClicked);
     connect(m_resetButton, &QPushButton::clicked, this, &MainWindow::onResetClicked);
 
+    // Connect option spin boxes
+    connect(m_workTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onWorkTimeChanged);
 
 
     // Show the initial remaining time
@@ -150,7 +154,16 @@ void MainWindow::onResetClicked()
 {
     // Stop and reset the countdown
     m_countdownTimer->stop();
-    m_remainingSeconds = 25 * 60; // 25 minutes -> classic pomodoro 25min-5min
+    m_remainingSeconds = m_workTimeSpinBox->value() * 60; // 25 minutes -> classic pomodoro 25min-5min
     updateDisplay();
 }
 
+void MainWindow::onWorkTimeChanged()
+{
+    // Check if countdown running
+    if (!m_countdownTimer->isActive())
+    {
+        m_remainingSeconds = m_workTimeSpinBox->value() * 60;
+        updateDisplay();
+    }
+}

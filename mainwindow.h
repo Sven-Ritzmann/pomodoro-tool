@@ -25,6 +25,9 @@ private slots:
     void onStartClicked();  // start the countdown
     void onPauseClicked();  // pause the countdown
     void onResetClicked();  // reset the countdown
+
+    void onWorkTimeChanged();
+
     void onTimeout();       // called every second
 
 private:
@@ -48,6 +51,6 @@ private:
 
     // Timer state
     QTimer *m_countdownTimer = nullptr;
-    int m_remainingSeconds = 25 * 60;
+    int m_remainingSeconds = 0;
 };
 #endif // MAINWINDOW_H
