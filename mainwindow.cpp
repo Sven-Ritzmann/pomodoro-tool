@@ -33,6 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Create progress bar
     m_timeProgressBar = new QProgressBar(this);
     m_timeProgressBar->setAlignment(Qt::AlignCenter);
+    m_timeProgressBar->setTextVisible(false);
 
     // Create time label
     m_timeLabel = new QLabel("--:--", this);
@@ -107,7 +108,7 @@ MainWindow::MainWindow(QWidget *parent)
     mainLayout->addWidget(optionsGroup);
 
     setCentralWidget(centralWidget);
-    resize(350, 300);
+    resize(475, 300);
     setWindowTitle("Pomodoro Tool");
 
     // Create countdown timer
