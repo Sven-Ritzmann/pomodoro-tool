@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <QSpinBox>
 #include <QString>
+#include <QProgressBar>
 
 
 MainWindow::MainWindow(QWidget *parent)
@@ -24,10 +25,22 @@ MainWindow::MainWindow(QWidget *parent)
     // Create phase label
     m_phaseLabel = new QLabel(currentPhaseText(), this);
     m_phaseLabel->setAlignment(Qt::AlignCenter);
+    QFont phaseFont = m_phaseLabel->font();
+    phaseFont.setPointSize(14);
+    phaseFont.setBold(true);
+    m_phaseLabel->setFont(phaseFont);
+
+    // Create progress bar
+    m_timeProgressBar = new QProgressBar(this);
+    m_timeProgressBar->setAlignment(Qt::AlignCenter);
 
     // Create time label
     m_timeLabel = new QLabel("--:--", this);
     m_timeLabel->setAlignment(Qt::AlignCenter);
+    QFont timeLabelFont = m_timeLabel->font();
+    timeLabelFont.setPointSize(48);
+    timeLabelFont.setBold(true);
+    m_timeLabel->setFont(timeLabelFont);
 
     // Create completed work sessions label
     m_completedWorkSessionsLabel = new QLabel(this);
@@ -88,12 +101,13 @@ MainWindow::MainWindow(QWidget *parent)
     // Add widgets to main layout
     mainLayout->addWidget(m_phaseLabel);
     mainLayout->addWidget(m_timeLabel);
+    mainLayout->addWidget(m_timeProgressBar);
     mainLayout->addWidget(m_completedWorkSessionsLabel);
     mainLayout->addLayout(buttonLayout);
     mainLayout->addWidget(optionsGroup);
 
     setCentralWidget(centralWidget);
-    resize(350, 250);
+    resize(350, 300);
     setWindowTitle("Pomodoro Tool");
 
     // Create countdown timer
@@ -113,7 +127,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_shortPauseTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onShortPauseTimeChanged);
     connect(m_longPauseTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onLongPauseTimeChanged);
 
-
     // Show the initial remaining time
     updateDisplay();
 
@@ -131,6 +144,9 @@ void MainWindow::updateDisplay()
     m_timeLabel->setText(QString("%1:%2")
                            .arg(minutes, 2, 10, QChar('0'))
                            .arg(seconds, 2, 10, QChar('0')));
+
+    m_timeProgressBar->setRange(0, currentPhaseDuration());
+    m_timeProgressBar->setValue((currentPhaseDuration()-m_remainingSeconds));
 }
 
 void MainWindow::onTimeout()
@@ -258,6 +274,7 @@ void MainWindow::onWorkTimeChanged()
         m_remainingSeconds = currentPhaseDuration();
         updateDisplay();
     }
+
 }
 
 void MainWindow::onShortPauseTimeChanged()

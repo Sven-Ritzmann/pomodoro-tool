@@ -2,7 +2,7 @@
 #define MAINWINDOW_H
 
 /*
- * Contains the GUI declarations for the phase- and time-labels,
+ * Contains the GUI declarations for the phase- and time-labels, progress bar,
  * the control buttons and the countdown logic.
  */
 
@@ -13,7 +13,7 @@ class QPushButton;
 class QTimer;
 class QSpinBox;
 class QString;
-
+class QProgressBar;
 
 class MainWindow : public QMainWindow
 {
@@ -40,6 +40,7 @@ private:
     // GUI elements
     QLabel *m_phaseLabel          = nullptr; // work phase or break
     QLabel *m_timeLabel           = nullptr; // remaining time
+    QProgressBar *m_timeProgressBar = nullptr;
     QLabel *m_completedWorkSessionsLabel = nullptr;
     QPushButton *m_startButton    = nullptr;
     QPushButton *m_pauseButton    = nullptr;
