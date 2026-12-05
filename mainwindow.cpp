@@ -63,17 +63,17 @@ MainWindow::MainWindow(QWidget *parent)
     m_workTimeSpinBox->setValue(25);
     m_remainingSeconds = m_workTimeSpinBox->value() * 60;
 
-    m_shortPauseTimeLabel = new QLabel("Short pause:", this);
-    m_shortPauseTimeSpinBox = new QSpinBox(this);
-    m_shortPauseTimeSpinBox->setRange(1, 60);
-    m_shortPauseTimeSpinBox->setValue(5);
+    m_shortBreakTimeLabel = new QLabel("Short break:", this);
+    m_shortBreakTimeSpinBox = new QSpinBox(this);
+    m_shortBreakTimeSpinBox->setRange(1, 60);
+    m_shortBreakTimeSpinBox->setValue(5);
 
-    m_longPauseTimeLabel = new QLabel("Long pause:", this);
-    m_longPauseTimeSpinBox = new QSpinBox(this);
-    m_longPauseTimeSpinBox->setRange(1, 60);
-    m_longPauseTimeSpinBox->setValue(15);
+    m_longBreakTimeLabel = new QLabel("Long break:", this);
+    m_longBreakTimeSpinBox = new QSpinBox(this);
+    m_longBreakTimeSpinBox->setRange(1, 60);
+    m_longBreakTimeSpinBox->setValue(15);
 
-    m_cycleLabel = new QLabel("Cycles till long pause:", this);
+    m_cycleLabel = new QLabel("Cycles till long break:", this);
     m_cycleSpinBox = new QSpinBox(this);
     m_cycleSpinBox->setRange(1, 60);
     m_cycleSpinBox->setValue(4);
@@ -89,10 +89,10 @@ MainWindow::MainWindow(QWidget *parent)
     // Add options to option layout
     optionsLayout->addWidget(m_workTimeLabel, 0, 0);
     optionsLayout->addWidget(m_workTimeSpinBox, 0, 1);
-    optionsLayout->addWidget(m_shortPauseTimeLabel, 0, 2);
-    optionsLayout->addWidget(m_shortPauseTimeSpinBox, 0, 3);
-    optionsLayout->addWidget(m_longPauseTimeLabel, 1, 0);
-    optionsLayout->addWidget(m_longPauseTimeSpinBox, 1, 1);
+    optionsLayout->addWidget(m_shortBreakTimeLabel, 0, 2);
+    optionsLayout->addWidget(m_shortBreakTimeSpinBox, 0, 3);
+    optionsLayout->addWidget(m_longBreakTimeLabel, 1, 0);
+    optionsLayout->addWidget(m_longBreakTimeSpinBox, 1, 1);
     optionsLayout->addWidget(m_cycleLabel, 1, 2);
     optionsLayout->addWidget(m_cycleSpinBox, 1, 3);
 
@@ -124,8 +124,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Connect option spin boxes
     connect(m_workTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onWorkTimeChanged);
-    connect(m_shortPauseTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onShortPauseTimeChanged);
-    connect(m_longPauseTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onLongPauseTimeChanged);
+    connect(m_shortBreakTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onShortBreakTimeChanged);
+    connect(m_longBreakTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onLongBreakTimeChanged);
 
     // Show the initial remaining time
     updateDisplay();
@@ -192,17 +192,17 @@ int MainWindow::currentPhaseDuration() const
     {
     case Phase::workTime:
         return m_workTimeSpinBox->value() * 60;
-    case Phase::shortPause:
-        return m_shortPauseTimeSpinBox->value() * 60;
-    case Phase::longPause:
-        return m_longPauseTimeSpinBox->value() * 60;
+    case Phase::shortBreak:
+        return m_shortBreakTimeSpinBox->value() * 60;
+    case Phase::longBreak:
+        return m_longBreakTimeSpinBox->value() * 60;
     }
     return 0;
 }
 
 /**
  * @brief Returns the display name of the current phase
- * @return string e.g. "Work phase", "Short pause", "Long pause"
+ * @return string e.g. "Work phase", "Short break", "Long break"
  */
 QString MainWindow::currentPhaseText() const
 {
@@ -210,10 +210,10 @@ QString MainWindow::currentPhaseText() const
     {
     case Phase::workTime:
         return "Work phase";
-    case Phase::shortPause:
-        return "Short pause";
-    case Phase::longPause:
-        return "Long pause";
+    case Phase::shortBreak:
+        return "Short break";
+    case Phase::longBreak:
+        return "Long break";
     }
 
     return "-";
@@ -225,7 +225,7 @@ QString MainWindow::currentPhaseText() const
 void MainWindow::updateSessionCounter()
 {
     m_completedWorkSessionsLabel->setText(
-        QString("Completed worksessions: %1").arg(m_completedWorkSessions));
+        QString("Completed work sessions: %1").arg(m_completedWorkSessions));
 }
 
 /**
@@ -242,16 +242,16 @@ void MainWindow::switchToNextPhase()
         // After the configured number of work cycles -> long break
         if (m_completedWorkSessions >= m_cycleSpinBox->value())
         {
-            m_phase = Phase::longPause;
+            m_phase = Phase::longBreak;
         }
         else
         {
-            m_phase = Phase::shortPause;
+            m_phase = Phase::shortBreak;
         }
     }
     else
     {
-        if (m_phase == Phase::longPause)
+        if (m_phase == Phase::longBreak)
         {
             m_completedWorkSessions = 0; // new round
         }
@@ -277,22 +277,22 @@ void MainWindow::onWorkTimeChanged()
 
 }
 
-void MainWindow::onShortPauseTimeChanged()
+void MainWindow::onShortBreakTimeChanged()
 {
     // Check if countdown running
     if (!m_countdownTimer->isActive() &&
-        Phase::shortPause == m_phase)
+        Phase::shortBreak == m_phase)
     {
         m_remainingSeconds = currentPhaseDuration();
         updateDisplay();
     }
 }
 
-void MainWindow::onLongPauseTimeChanged()
+void MainWindow::onLongBreakTimeChanged()
 {
     // Check if countdown running
     if (!m_countdownTimer->isActive() &&
-        Phase::longPause == m_phase)
+        Phase::longBreak == m_phase)
     {
         m_remainingSeconds = currentPhaseDuration();
         updateDisplay();

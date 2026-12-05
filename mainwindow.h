@@ -29,8 +29,8 @@ private slots:
     void onResetClicked();  // reset the countdown
 
     void onWorkTimeChanged();
-    void onShortPauseTimeChanged();
-    void onLongPauseTimeChanged();
+    void onShortBreakTimeChanged();
+    void onLongBreakTimeChanged();
 
     void onTimeout();       // called every second
 
@@ -47,16 +47,16 @@ private:
     QPushButton *m_resetButton    = nullptr;
 
     QLabel *m_workTimeLabel       = nullptr;
-    QLabel *m_shortPauseTimeLabel = nullptr;
-    QLabel *m_longPauseTimeLabel  = nullptr;
+    QLabel *m_shortBreakTimeLabel = nullptr;
+    QLabel *m_longBreakTimeLabel  = nullptr;
     QLabel *m_cycleLabel          = nullptr; // cycle till long pause
     QSpinBox *m_workTimeSpinBox   = nullptr;
-    QSpinBox *m_shortPauseTimeSpinBox = nullptr;
-    QSpinBox *m_longPauseTimeSpinBox  = nullptr;
+    QSpinBox *m_shortBreakTimeSpinBox = nullptr;
+    QSpinBox *m_longBreakTimeSpinBox  = nullptr;
     QSpinBox *m_cycleSpinBox          = nullptr;
 
     // Timer state
-    enum class Phase {workTime, shortPause, longPause};
+    enum class Phase {workTime, shortBreak, longBreak};
 
     Phase m_phase = Phase::workTime;
     int m_completedWorkSessions = 0;
