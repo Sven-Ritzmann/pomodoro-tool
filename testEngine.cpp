@@ -10,6 +10,7 @@ private slots:
     void simpleSettersAndGettersTest();
     void initialPhaseAndDurationTest();
     void workPhaseEndsInShortBreakTest();
+    void skipPhaseAdvancesPhaseTest();
 
 private:
     void runTicks(PomodoroEngine &engine, int count)
@@ -59,6 +60,17 @@ void TestEngine::workPhaseEndsInShortBreakTest()
     QCOMPARE(engine.getRemainingSeconds(), engine.getShortBreakTime() * 60);
 }
 
+void TestEngine::skipPhaseAdvancesPhaseTest()
+{
+    PomodoroEngine engine;
+    QCOMPARE(engine.getPhase(), Phase::workTime);
+
+    engine.skipPhase();
+
+    QCOMPARE(engine.getPhase(), Phase::shortBreak);
+    QCOMPARE(engine.getCompletedWorkSessions(), 1);
+    QCOMPARE(engine.getRemainingSeconds(), engine.getShortBreakTime() * 60);
+}
 
 
 
