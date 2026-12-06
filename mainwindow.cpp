@@ -61,22 +61,22 @@ MainWindow::MainWindow(QWidget *parent)
     m_workTimeLabel = new QLabel("Worktime:", this);
     m_workTimeSpinBox = new QSpinBox(this);
     m_workTimeSpinBox->setRange(1, 60);
-    m_workTimeSpinBox->setValue(25);
+    m_workTimeSpinBox->setValue(m_pomodoroEngine.getWorkTime());
 
     m_shortBreakTimeLabel = new QLabel("Short break:", this);
     m_shortBreakTimeSpinBox = new QSpinBox(this);
     m_shortBreakTimeSpinBox->setRange(1, 60);
-    m_shortBreakTimeSpinBox->setValue(5);
+    m_shortBreakTimeSpinBox->setValue(m_pomodoroEngine.getShortBreakTime());
 
     m_longBreakTimeLabel = new QLabel("Long break:", this);
     m_longBreakTimeSpinBox = new QSpinBox(this);
     m_longBreakTimeSpinBox->setRange(1, 60);
-    m_longBreakTimeSpinBox->setValue(15);
+    m_longBreakTimeSpinBox->setValue(m_pomodoroEngine.getLongBreakTime());
 
     m_cycleLabel = new QLabel("Cycles till long break:", this);
     m_cycleSpinBox = new QSpinBox(this);
     m_cycleSpinBox->setRange(1, 60);
-    m_cycleSpinBox->setValue(4);
+    m_cycleSpinBox->setValue(m_pomodoroEngine.getCycles());
 
 
     QGroupBox *optionsGroup = new QGroupBox("Options", this);
