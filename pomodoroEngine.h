@@ -26,6 +26,7 @@ public:
     void start();
     void pause();
     void reset();
+    void skipPhase();
     bool isRunning() const;
 
     // clock - tick - call it once per second

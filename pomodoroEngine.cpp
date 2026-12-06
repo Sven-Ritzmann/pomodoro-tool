@@ -128,6 +128,11 @@ void PomodoroEngine::reset()
     m_currentTimeDuration = m_remainingSeconds;
 }
 
+void PomodoroEngine::skipPhase()
+{
+    switchToNextPhase();
+}
+
 void PomodoroEngine::start()
 {
     // Start/Resume the countdown
