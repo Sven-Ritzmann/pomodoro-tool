@@ -39,6 +39,12 @@ public:
     int getCurrentPhaseDuration() const; // duration of the current phase in seconds
     int getCurrentTimeDuration() const;
 
+    int getWorkTime() const;
+    int getShortBreakTime() const;
+    int getLongBreakTime() const;
+    int getCycles() const;
+
+
     // setter
     void setWorkTime(int minutes);
     void setShortBreakTime(int minutes);

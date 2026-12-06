@@ -65,6 +65,23 @@ int PomodoroEngine::getCurrentTimeDuration() const
     return m_currentTimeDuration;
 }
 
+int PomodoroEngine::getWorkTime() const
+{
+    return m_workTime;
+}
+int PomodoroEngine::getShortBreakTime() const
+{
+    return m_shortBreakTime;
+}
+int PomodoroEngine::getLongBreakTime() const
+{
+    return m_longBreakTime;
+}
+int PomodoroEngine::getCycles() const
+{
+    return m_cycles;
+}
+
 // SETTER
 void PomodoroEngine::setWorkTime(int minutes)
 {
