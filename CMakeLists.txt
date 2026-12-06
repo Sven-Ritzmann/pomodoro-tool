@@ -1,12 +1,15 @@
 cmake_minimum_required(VERSION 3.19)
 project(pomodoro-tool LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test)
 
 qt_standard_project_setup()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_AUTOMOC ON)
+
 
 qt_add_executable(pomodoro-tool
     WIN32 MACOSX_BUNDLE
@@ -16,11 +19,25 @@ qt_add_executable(pomodoro-tool
     pomodoroEngine.h pomodoroEngine.cpp
 )
 
+qt_add_executable(tst_engine
+    WIN32 MACOSX_BUNDLE
+    pomodoroEngine.cpp
+    testEngine.cpp
+)
+
 target_link_libraries(pomodoro-tool
     PRIVATE
         Qt::Core
         Qt::Widgets
 )
+
+target_link_libraries(tst_engine
+    PRIVATE
+        Qt::Test
+        Qt::Widgets
+)
+
+add_test(Name tst_engine COMMNAND TestEngine)
 
 install(TARGETS pomodoro-tool
     BUNDLE  DESTINATION .
