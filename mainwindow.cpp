@@ -54,6 +54,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Create control buttons
     m_startAndPauseButton = new QPushButton("Start", this);
     m_resetButton = new QPushButton("Reset", this);
+    m_skipButton = new QPushButton("Skip phase", this);
 
     // Create time options
     QGridLayout *optionsLayout = new QGridLayout();
@@ -83,6 +84,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Add buttons to button layout
     buttonLayout->addWidget(m_startAndPauseButton);
     buttonLayout->addWidget(m_resetButton);
+    buttonLayout->addWidget(m_skipButton);
 
     // Add options to option layout
     optionsLayout->addWidget(m_workTimeLabel, 0, 0);
@@ -122,6 +124,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Connect control buttons
     connect(m_startAndPauseButton, &QPushButton::clicked, this, &MainWindow::onStartAndPauseClicked);
     connect(m_resetButton, &QPushButton::clicked, this, &MainWindow::onResetClicked);
+    connect(m_skipButton, &QPushButton::clicked, this, &MainWindow::onSkipClicked);
 
     // Connect option spin boxes
     connect(m_workTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onTimeChanged);
@@ -173,6 +176,14 @@ void MainWindow::onResetClicked()
     // Stop and reset the countdown
     m_pomodoroEngine.reset();
     m_countdownTimer->stop();
+    updateDisplay();
+}
+
+void MainWindow::onSkipClicked()
+{
+    m_pomodoroEngine.skipPhase();
+    updateSessionCounter();
+    m_phaseLabel->setText(QString::fromStdString(m_pomodoroEngine.getCurrentPhaseText()));
     updateDisplay();
 }
 

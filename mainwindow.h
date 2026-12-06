@@ -28,6 +28,7 @@ public:
 private slots:
     void onStartAndPauseClicked();  // start and pause the countdown
     void onResetClicked();  // reset the countdown
+    void onSkipClicked();   // skip the current phase and jumps to the next phase
 
     void onTimeChanged();
     void onCycleChanged();
@@ -45,6 +46,7 @@ private:
     QLabel *m_completedWorkSessionsLabel = nullptr;
     QPushButton *m_startAndPauseButton     = nullptr;
     QPushButton *m_resetButton    = nullptr;
+    QPushButton *m_skipButton = nullptr; // skips current phase
 
     QLabel *m_workTimeLabel       = nullptr;
     QLabel *m_shortBreakTimeLabel = nullptr;
