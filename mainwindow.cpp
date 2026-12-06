@@ -23,7 +23,7 @@ MainWindow::MainWindow(QWidget *parent)
     QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
 
     // Create phase label
-    m_phaseLabel = new QLabel(currentPhaseText(), this);
+    m_phaseLabel = new QLabel(QString::fromStdString(m_pomodoroEngine.getCurrentPhaseText()), this);
     m_phaseLabel->setAlignment(Qt::AlignCenter);
     QFont phaseFont = m_phaseLabel->font();
     phaseFont.setPointSize(16);
@@ -62,7 +62,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_workTimeSpinBox = new QSpinBox(this);
     m_workTimeSpinBox->setRange(1, 60);
     m_workTimeSpinBox->setValue(25);
-    m_remainingSeconds = m_workTimeSpinBox->value() * 60;
 
     m_shortBreakTimeLabel = new QLabel("Short break:", this);
     m_shortBreakTimeSpinBox = new QSpinBox(this);
@@ -128,9 +127,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_resetButton, &QPushButton::clicked, this, &MainWindow::onResetClicked);
 
     // Connect option spin boxes
-    connect(m_workTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onWorkTimeChanged);
-    connect(m_shortBreakTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onShortBreakTimeChanged);
-    connect(m_longBreakTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onLongBreakTimeChanged);
+    connect(m_workTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onTimeChanged);
+    connect(m_shortBreakTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onTimeChanged);
+    connect(m_longBreakTimeSpinBox, &QSpinBox::valueChanged, this, &MainWindow::onTimeChanged);
+    connect(m_cycleSpinBox, &QSpinBox::valueChanged, this,  &MainWindow::onCycleChanged);
 
     // Show the initial remaining time
     updateDisplay();
@@ -143,85 +143,37 @@ MainWindow::~MainWindow() = default;
 void MainWindow::updateDisplay()
 {
     // Format remaining seconds as mm:ss
-    const int minutes { m_remainingSeconds / 60 };
-    const int seconds { m_remainingSeconds % 60 };
+    const int minutes { m_pomodoroEngine.getRemainingSeconds() / 60 };
+    const int seconds { m_pomodoroEngine.getRemainingSeconds() % 60 };
 
     m_timeLabel->setText(QString("%1:%2")
                            .arg(minutes, 2, 10, QChar('0'))
                            .arg(seconds, 2, 10, QChar('0')));
 
-    m_timeProgressBar->setRange(0, currentPhaseDuration());
-    m_timeProgressBar->setValue((currentPhaseDuration()-m_remainingSeconds));
-}
-
-void MainWindow::onTimeout()
-{
-    // Decrease remaining time on every tick
-    --m_remainingSeconds;
-
-    if (m_remainingSeconds <= 0)
-    {
-        switchToNextPhase();
-    }
-
-    updateDisplay();
+    m_timeProgressBar->setRange(0, m_pomodoroEngine.getCurrentTimeDuration());
+    m_timeProgressBar->setValue((m_pomodoroEngine.getCurrentTimeDuration() - m_pomodoroEngine.getRemainingSeconds()));
 }
 
 void MainWindow::onStartClicked()
 {
     // Start/Resume the countdown
+    m_pomodoroEngine.start();
     m_countdownTimer->start();
 }
 
 void MainWindow::onPauseClicked()
 {
     // Pause the countdown
+    m_pomodoroEngine.pause();
     m_countdownTimer->stop();
 }
 
 void MainWindow::onResetClicked()
 {
     // Stop and reset the countdown
+    m_pomodoroEngine.reset();
     m_countdownTimer->stop();
-    m_remainingSeconds = currentPhaseDuration();
     updateDisplay();
-}
-
-/**
- * @brief Returns the configured duration of the current phase.
- * @return Duration in seconds.
- */
-int MainWindow::currentPhaseDuration() const
-{
-    switch(m_phase)
-    {
-    case Phase::workTime:
-        return m_workTimeSpinBox->value() * 60;
-    case Phase::shortBreak:
-        return m_shortBreakTimeSpinBox->value() * 60;
-    case Phase::longBreak:
-        return m_longBreakTimeSpinBox->value() * 60;
-    }
-    return 0;
-}
-
-/**
- * @brief Returns the display name of the current phase
- * @return string e.g. "Work phase", "Short break", "Long break"
- */
-QString MainWindow::currentPhaseText() const
-{
-    switch(m_phase)
-    {
-    case Phase::workTime:
-        return "Work phase";
-    case Phase::shortBreak:
-        return "Short break";
-    case Phase::longBreak:
-        return "Long break";
-    }
-
-    return "-";
 }
 
 /**
@@ -230,77 +182,38 @@ QString MainWindow::currentPhaseText() const
 void MainWindow::updateSessionCounter()
 {
     m_completedWorkSessionsLabel->setText(
-        QString("Completed work sessions: %1").arg(m_completedWorkSessions));
+        QString("Completed work sessions: %1").arg(m_pomodoroEngine.getCompletedWorkSessions()));
 }
 
-/**
- * @brief switches to the next phase and restarts the countdown.
- */
-void MainWindow::switchToNextPhase()
+void MainWindow::onTimeout()
 {
-    QApplication::beep();
+    const Phase phaseBefore = m_pomodoroEngine.getPhase();
 
-    if(m_phase == Phase::workTime)
-    {
-        ++m_completedWorkSessions;
+    m_pomodoroEngine.tick();
 
-        // After the configured number of work cycles -> long break
-        if (m_completedWorkSessions >= m_cycleSpinBox->value())
-        {
-            m_phase = Phase::longBreak;
-        }
-        else
-        {
-            m_phase = Phase::shortBreak;
-        }
-    }
-    else
-    {
-        if (m_phase == Phase::longBreak)
-        {
-            m_completedWorkSessions = 0; // new round
-        }
-        m_phase = Phase::workTime;
+    if (m_pomodoroEngine.getPhase() != phaseBefore) {
+        QApplication::beep();
+        updateSessionCounter();
+        m_phaseLabel->setText(QString::fromStdString(m_pomodoroEngine.getCurrentPhaseText()));
     }
 
-    updateSessionCounter();
-    m_remainingSeconds = currentPhaseDuration();
-    m_phaseLabel->setText(currentPhaseText());
-    m_countdownTimer->start();
     updateDisplay();
 }
 
-void MainWindow::onWorkTimeChanged()
+void MainWindow::onTimeChanged()
 {
     // Check if countdown running
-    if (!m_countdownTimer->isActive() &&
-        Phase::workTime == m_phase)
-    {
-        m_remainingSeconds = currentPhaseDuration();
-        updateDisplay();
-    }
+    m_pomodoroEngine.setWorkTime(m_workTimeSpinBox->value());
 
+    m_pomodoroEngine.setShortBreakTime(m_shortBreakTimeSpinBox->value());
+
+    m_pomodoroEngine.setLongBreakTime(m_longBreakTimeSpinBox->value());
+
+    m_pomodoroEngine.onTimeChanged();
+    updateDisplay();
 }
 
-void MainWindow::onShortBreakTimeChanged()
+void MainWindow::onCycleChanged()
 {
-    // Check if countdown running
-    if (!m_countdownTimer->isActive() &&
-        Phase::shortBreak == m_phase)
-    {
-        m_remainingSeconds = currentPhaseDuration();
-        updateDisplay();
-    }
+    m_pomodoroEngine.setCycles(m_cycleSpinBox->value());
 }
-
-void MainWindow::onLongBreakTimeChanged()
-{
-    // Check if countdown running
-    if (!m_countdownTimer->isActive() &&
-        Phase::longBreak == m_phase)
-    {
-        m_remainingSeconds = currentPhaseDuration();
-        updateDisplay();
-    }
-}
-

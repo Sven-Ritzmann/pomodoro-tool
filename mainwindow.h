@@ -3,8 +3,10 @@
 
 /*
  * Contains the GUI declarations for the phase- and time-labels, progress bar,
- * the control buttons and the countdown logic.
+ * the control buttons and uses the pomodoroEngine.
  */
+
+#include "pomodoroEngine.h"
 
 #include <QMainWindow>
 
@@ -28,14 +30,14 @@ private slots:
     void onPauseClicked();  // pause the countdown
     void onResetClicked();  // reset the countdown
 
-    void onWorkTimeChanged();
-    void onShortBreakTimeChanged();
-    void onLongBreakTimeChanged();
+    void onTimeChanged();
+    void onCycleChanged();
 
     void onTimeout();       // called every second
 
 private:
     void updateDisplay();   // render remaining time as mm:ss
+    void updateSessionCounter();
 
     // GUI elements
     QLabel *m_phaseLabel          = nullptr; // work phase or break
@@ -55,18 +57,8 @@ private:
     QSpinBox *m_longBreakTimeSpinBox  = nullptr;
     QSpinBox *m_cycleSpinBox          = nullptr;
 
-    // Timer state
-    enum class Phase {workTime, shortBreak, longBreak};
-
-    Phase m_phase = Phase::workTime;
-    int m_completedWorkSessions = 0;
-
-    void updateSessionCounter();
-    void switchToNextPhase();
-    int currentPhaseDuration() const; // duration of the current phase in seconds
-    QString currentPhaseText() const; // "Focus", "Short pause", "Long pause"
+    PomodoroEngine m_pomodoroEngine;
 
     QTimer *m_countdownTimer = nullptr;
-    int m_remainingSeconds = 0;
 };
 #endif // MAINWINDOW_H
