@@ -26,8 +26,7 @@ public:
     ~MainWindow() override;
 
 private slots:
-    void onStartClicked();  // start the countdown
-    void onPauseClicked();  // pause the countdown
+    void onStartAndPauseClicked();  // start and pause the countdown
     void onResetClicked();  // reset the countdown
 
     void onTimeChanged();
@@ -44,8 +43,7 @@ private:
     QLabel *m_timeLabel           = nullptr; // remaining time
     QProgressBar *m_timeProgressBar = nullptr;
     QLabel *m_completedWorkSessionsLabel = nullptr;
-    QPushButton *m_startButton    = nullptr;
-    QPushButton *m_pauseButton    = nullptr;
+    QPushButton *m_startAndPauseButton     = nullptr;
     QPushButton *m_resetButton    = nullptr;
 
     QLabel *m_workTimeLabel       = nullptr;

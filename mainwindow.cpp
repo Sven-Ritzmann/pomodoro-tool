@@ -52,8 +52,7 @@ MainWindow::MainWindow(QWidget *parent)
     QHBoxLayout *buttonLayout = new QHBoxLayout();
 
     // Create control buttons
-    m_startButton = new QPushButton("Start", this);
-    m_pauseButton = new QPushButton("Pause", this);
+    m_startAndPauseButton = new QPushButton("Start", this);
     m_resetButton = new QPushButton("Reset", this);
 
     // Create time options
@@ -82,8 +81,7 @@ MainWindow::MainWindow(QWidget *parent)
     QGroupBox *optionsGroup = new QGroupBox("Options", this);
 
     // Add buttons to button layout
-    buttonLayout->addWidget(m_startButton);
-    buttonLayout->addWidget(m_pauseButton);
+    buttonLayout->addWidget(m_startAndPauseButton);
     buttonLayout->addWidget(m_resetButton);
 
     // Add options to option layout
@@ -122,8 +120,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_countdownTimer, &QTimer::timeout, this, &MainWindow::onTimeout);
 
     // Connect control buttons
-    connect(m_startButton, &QPushButton::clicked, this, &MainWindow::onStartClicked);
-    connect(m_pauseButton, &QPushButton::clicked, this, &MainWindow::onPauseClicked);
+    connect(m_startAndPauseButton, &QPushButton::clicked, this, &MainWindow::onStartAndPauseClicked);
     connect(m_resetButton, &QPushButton::clicked, this, &MainWindow::onResetClicked);
 
     // Connect option spin boxes
@@ -154,18 +151,21 @@ void MainWindow::updateDisplay()
     m_timeProgressBar->setValue((m_pomodoroEngine.getCurrentTimeDuration() - m_pomodoroEngine.getRemainingSeconds()));
 }
 
-void MainWindow::onStartClicked()
+void MainWindow::onStartAndPauseClicked()
 {
     // Start/Resume the countdown
-    m_pomodoroEngine.start();
-    m_countdownTimer->start();
-}
-
-void MainWindow::onPauseClicked()
-{
-    // Pause the countdown
-    m_pomodoroEngine.pause();
-    m_countdownTimer->stop();
+    if (!m_pomodoroEngine.isRunning())
+    {
+        m_pomodoroEngine.start();
+        m_countdownTimer->start();
+        m_startAndPauseButton->setText("Pause");
+    } else
+    {
+        // Pause the countdown
+        m_pomodoroEngine.pause();
+        m_countdownTimer->stop();
+        m_startAndPauseButton->setText("Start");
+    }
 }
 
 void MainWindow::onResetClicked()
