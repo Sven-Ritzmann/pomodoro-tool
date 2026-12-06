@@ -13,6 +13,7 @@ qt_add_executable(pomodoro-tool
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    pomodoroEngine.h pomodoroEngine.cpp
 )
 
 target_link_libraries(pomodoro-tool
