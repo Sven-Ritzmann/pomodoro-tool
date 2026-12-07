@@ -10,6 +10,9 @@ private slots:
     void simpleSettersAndGettersTest();
     void initialPhaseAndDurationTest();
     void workPhaseEndsInShortBreakTest();
+    void shortBreakEndsInWorkPhaseTest();
+    void workPhaseEndsInLongBreakTest();
+    void longBreakEndsInWorkPhaseAndResetsCounterTest();
     void skipPhaseAdvancesPhaseTest();
 
 private:
@@ -58,6 +61,66 @@ void TestEngine::workPhaseEndsInShortBreakTest()
     QCOMPARE(engine.getPhase(), Phase::shortBreak);
     QCOMPARE(engine.getCompletedWorkSessions(), 1);
     QCOMPARE(engine.getRemainingSeconds(), engine.getShortBreakTime() * 60);
+}
+
+void TestEngine::shortBreakEndsInWorkPhaseTest()
+{
+    PomodoroEngine engine;
+
+    engine.setWorkTime(2);
+    engine.setShortBreakTime(1);
+    engine.onTimeChanged();
+    engine.start();
+
+    // skip first work phase
+    engine.skipPhase();
+
+    // run first short break with ticks
+    runTicks(engine, (engine.getShortBreakTime()*60));
+
+    QCOMPARE(engine.getPhase(), Phase::workTime);
+    QCOMPARE(engine.getRemainingSeconds(), engine.getWorkTime() * 60);
+}
+
+void TestEngine::workPhaseEndsInLongBreakTest()
+{
+    PomodoroEngine engine;
+
+    engine.setWorkTime(2);
+    engine.setShortBreakTime(1);
+    engine.setLongBreakTime(3);
+    engine.setCycles(4);
+    engine.onTimeChanged();
+    engine.start();
+
+    // skip 3 full (work + short break) pairs -> sessions = 3,
+    // so the NEXT work phase ends in the long break
+    for (int phaseIdx = 0; phaseIdx < (2 * (engine.getCycles() - 1)); ++phaseIdx)
+    {
+        engine.skipPhase();
+    }
+
+    // run till long break with ticks
+    runTicks(engine, (engine.getWorkTime()*60));
+
+    QCOMPARE(engine.getPhase(), Phase::longBreak);
+    QCOMPARE(engine.getRemainingSeconds(), engine.getLongBreakTime() * 60);
+}
+
+void TestEngine::longBreakEndsInWorkPhaseAndResetsCounterTest()
+{
+    PomodoroEngine engine;
+    engine.setWorkTime(1);
+    engine.setShortBreakTime(1);
+    engine.setLongBreakTime(1);
+    engine.setCycles(2);
+    engine.onTimeChanged();
+    engine.start();
+
+    runTicks(engine, 4 * 60);   // work + short + work -> = long break start
+
+    QCOMPARE(engine.getPhase(), Phase::workTime);
+    QCOMPARE(engine.getCompletedWorkSessions(), 0);
 }
 
 void TestEngine::skipPhaseAdvancesPhaseTest()
