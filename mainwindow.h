@@ -37,6 +37,7 @@ private slots:
 
 private:
     void updateDisplay();   // render remaining time as mm:ss
+    void updateButtonStates(); // updates label of start and pause button
     void updateSessionCounter();
 
     // GUI elements

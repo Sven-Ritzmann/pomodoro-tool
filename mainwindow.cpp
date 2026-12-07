@@ -52,7 +52,7 @@ MainWindow::MainWindow(QWidget *parent)
     QHBoxLayout *buttonLayout = new QHBoxLayout();
 
     // Create control buttons
-    m_startAndPauseButton = new QPushButton("Start", this);
+    m_startAndPauseButton = new QPushButton(this);
     m_resetButton = new QPushButton("Reset", this);
     m_skipButton = new QPushButton("Skip phase", this);
 
@@ -133,6 +133,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_cycleSpinBox, &QSpinBox::valueChanged, this,  &MainWindow::onCycleChanged);
 
     // Show the initial remaining time
+    updateButtonStates();
     updateDisplay();
 
 
@@ -154,6 +155,17 @@ void MainWindow::updateDisplay()
     m_timeProgressBar->setValue((m_pomodoroEngine.getCurrentTimeDuration() - m_pomodoroEngine.getRemainingSeconds()));
 }
 
+void MainWindow::updateButtonStates()
+{
+    if (m_pomodoroEngine.isRunning())
+    {
+        m_startAndPauseButton->setText("Pause");
+    } else
+    {
+        m_startAndPauseButton->setText("Start");
+    }
+}
+
 void MainWindow::onStartAndPauseClicked()
 {
     // Start/Resume the countdown
@@ -161,14 +173,13 @@ void MainWindow::onStartAndPauseClicked()
     {
         m_pomodoroEngine.start();
         m_countdownTimer->start();
-        m_startAndPauseButton->setText("Pause");
     } else
     {
         // Pause the countdown
         m_pomodoroEngine.pause();
         m_countdownTimer->stop();
-        m_startAndPauseButton->setText("Start");
     }
+    updateButtonStates();
 }
 
 void MainWindow::onResetClicked()
@@ -176,7 +187,7 @@ void MainWindow::onResetClicked()
     // Stop and reset the countdown
     m_pomodoroEngine.reset();
     m_countdownTimer->stop();
-    m_startAndPauseButton->setText("Start");
+    updateButtonStates();
     updateDisplay();
 }
 
