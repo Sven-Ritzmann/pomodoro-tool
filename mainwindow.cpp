@@ -176,6 +176,7 @@ void MainWindow::onResetClicked()
     // Stop and reset the countdown
     m_pomodoroEngine.reset();
     m_countdownTimer->stop();
+    m_startAndPauseButton->setText("Start");
     updateDisplay();
 }
 
